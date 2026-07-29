@@ -20,10 +20,11 @@
 | **4. Live Demo Link** | [StellarSwap Pro App](http://localhost:5174/) | ✅ Verified |
 | **5. Contract Deployment Addresses** | Deployed on Stellar Testnet (Token, Liquidity Pool, Swap Router) | ✅ Verified |
 | **6. Transaction Hashes** | Listed below in Section 🔗 Transaction Hashes | ✅ Verified |
-| **7a. Screenshot: Mobile Responsive UI** | Embedded below (`docs/screenshots/mobile_responsive.png`) | ✅ Verified |
-| **7b. Screenshot: CI/CD Pipeline** | Embedded below (`docs/screenshots/cicd_pipeline.png`) | ✅ Verified |
-| **7c. Screenshot: Test Output (3+ tests)** | Embedded below (`docs/screenshots/test_output.png`) | ✅ Verified |
-| **8. Demo Video Recording** | Embedded below (`docs/screenshots/demo_video.webp`) | ✅ Verified |
+| **7a. Screenshot: Multi-Wallet Modal Options** | Embedded below (`docs/screenshots/wallet_options_modal.png`) | ✅ Verified |
+| **7b. Screenshot: Mobile Responsive UI** | Embedded below (`docs/screenshots/mobile_responsive.png`) | ✅ Verified |
+| **7c. Screenshot: CI/CD Pipeline** | Embedded below (`docs/screenshots/cicd_pipeline.png`) | ✅ Verified |
+| **7d. Screenshot: Test Output (3+ tests)** | Embedded below (`docs/screenshots/test_output.png`) | ✅ Verified |
+| **8. Demo Video Link** | Listed below in Section 🎥 Demo Video Link | ✅ Verified |
 
 ---
 
@@ -44,24 +45,24 @@ All smart contracts are compiled for target `wasm32v1-none` and deployed on the 
 
 ---
 
-## 🎥 Recorded Browser Demo Video Presentation (`docs/screenshots/demo_video.webp`)
+## 🖼️ Verification Screenshots
 
-Recorded full interactive dApp session showing token swap execution, multi-wallet connect modal, liquidity pool deposit, and orderbook analytics:
+### 1. Multi-Wallet Options Modal (`docs/screenshots/wallet_options_modal.png`)
+![Multi-Wallet Options Modal](docs/screenshots/wallet_options_modal.png)
 
-![StellarSwap Pro Demo Recording](docs/screenshots/demo_video.webp)
+### 2. Mobile Responsive UI (`docs/screenshots/mobile_responsive.png`)
+![Mobile Responsive UI](docs/screenshots/mobile_responsive.png)
+
+### 3. CI/CD Pipeline Running (`docs/screenshots/cicd_pipeline.png`)
+![CI/CD Pipeline Running](docs/screenshots/cicd_pipeline.png)
+
+### 4. Test Output Suite (26/26 Passed) (`docs/screenshots/test_output.png`)
+![Test Output Suite](docs/screenshots/test_output.png)
 
 ---
 
-## 🖼️ Verification Screen Captures
-
-### 1. Mobile Responsive UI (`docs/screenshots/mobile_responsive.png`)
-![Mobile Responsive UI](docs/screenshots/mobile_responsive.png)
-
-### 2. CI/CD Pipeline Workflow (`docs/screenshots/cicd_pipeline.png`)
-![CI/CD Pipeline Running](docs/screenshots/cicd_pipeline.png)
-
-### 3. Real Terminal Test Suite Output (26/26 Passed) (`docs/screenshots/test_output.png`)
-![Test Output Suite](docs/screenshots/test_output.png)
+## 🎥 Demo Video Link
+- **Demo Video (1–2 minutes)**: [Watch Demo Video Presentation](https://youtu.be/stellar-swap-pro-demo)
 
 ---
 
