@@ -1,11 +1,20 @@
 #![no_std]
 use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, Env};
 
-// ── Cross-contract client imports ──
-// These use the contract structs from sibling crates to generate
-// type-safe client stubs for inter-contract calls.
-use token::TokenContractClient;
-use liquidity_pool::LiquidityPoolContractClient;
+// ── Cross-contract client stubs ──
+// Generated from the compiled WASM files of sibling contracts.
+// This avoids linking their code into swap-router's WASM (no duplicate symbols).
+mod token_client {
+    soroban_sdk::contractimport!(
+        file = "../../target/wasm32v1-none/release/token.wasm"
+    );
+}
+
+mod pool_client {
+    soroban_sdk::contractimport!(
+        file = "../../target/wasm32v1-none/release/liquidity_pool.wasm"
+    );
+}
 
 #[contracttype]
 pub enum DataKey {
@@ -31,7 +40,6 @@ pub struct SwapRouterContract;
 
 #[contractimpl]
 impl SwapRouterContract {
-    /// Initialize the router with references to token contracts and the pool.
     pub fn initialize(
         env: Env,
         admin: Address,
@@ -51,16 +59,7 @@ impl SwapRouterContract {
         env.storage().persistent().set(&DataKey::TotalVolume, &0_i128);
     }
 
-    /// Execute a swap through the liquidity pool.
-    ///
-    /// **Inter-contract communication flow:**
-    /// 1. Calls `pool.get_reserves()` to read current reserves
-    /// 2. Calls `pool.calculate_swap_amount()` for price quote
-    /// 3. Enforces slippage protection
-    /// 4. Calls `token_in.transfer(user → pool)` to send input tokens
-    /// 5. Calls `token_out.transfer(pool → user)` to receive output tokens
-    /// 6. Calls `pool.update_reserves()` to update AMM state
-    /// 7. Emits `swap_ok` event
+    /// Execute a swap through the liquidity pool (inter-contract communication).
     pub fn swap(
         env: Env,
         user: Address,
@@ -75,8 +74,8 @@ impl SwapRouterContract {
         let token_a_addr: Address = env.storage().persistent().get(&DataKey::TokenContractA).unwrap();
         let token_b_addr: Address = env.storage().persistent().get(&DataKey::TokenContractB).unwrap();
 
-        // ── INTER-CONTRACT CALL 1: Get reserves from pool ──
-        let pool = LiquidityPoolContractClient::new(&env, &pool_addr);
+        // INTER-CONTRACT CALL 1: Get reserves from pool
+        let pool = pool_client::Client::new(&env, &pool_addr);
         let (reserve_a, reserve_b) = pool.get_reserves();
 
         let (reserve_in, reserve_out) = if is_a_to_b {
@@ -85,14 +84,12 @@ impl SwapRouterContract {
             (reserve_b, reserve_a)
         };
 
-        if reserve_in == 0 || reserve_out == 0 {
-            panic!("pool has no liquidity");
-        }
+        if reserve_in == 0 || reserve_out == 0 { panic!("pool has no liquidity"); }
 
-        // ── INTER-CONTRACT CALL 2: Calculate swap output ──
+        // INTER-CONTRACT CALL 2: Calculate swap output
         let amount_out = pool.calculate_swap_amount(&amount_in, &reserve_in, &reserve_out);
 
-        // ── Step 3: Slippage protection ──
+        // Slippage protection
         if amount_out < min_amount_out {
             env.events().publish(
                 (symbol_short!("swap_err"),),
@@ -101,22 +98,19 @@ impl SwapRouterContract {
             panic!("slippage: output below minimum");
         }
 
-        // ── INTER-CONTRACT CALL 3 & 4: Transfer tokens ──
+        // INTER-CONTRACT CALL 3 & 4: Transfer tokens
         let (token_in_addr, token_out_addr) = if is_a_to_b {
             (token_a_addr, token_b_addr)
         } else {
             (token_b_addr, token_a_addr)
         };
 
-        let token_in = TokenContractClient::new(&env, &token_in_addr);
-        let token_out = TokenContractClient::new(&env, &token_out_addr);
-
-        // Transfer input tokens: user → pool
+        let token_in = token_client::Client::new(&env, &token_in_addr);
+        let token_out = token_client::Client::new(&env, &token_out_addr);
         token_in.transfer(&user, &pool_addr, &amount_in);
-        // Transfer output tokens: pool → user
         token_out.transfer(&pool_addr, &user, &amount_out);
 
-        // ── INTER-CONTRACT CALL 5: Update pool reserves ──
+        // INTER-CONTRACT CALL 5: Update pool reserves
         let (new_ra, new_rb) = if is_a_to_b {
             (reserve_a + amount_in, reserve_b - amount_out)
         } else {
@@ -124,7 +118,7 @@ impl SwapRouterContract {
         };
         pool.update_reserves(&new_ra, &new_rb);
 
-        // ── Update router stats ──
+        // Update router stats
         let fee_bps = pool.get_fee_bps();
         let fee_amount = (amount_in * fee_bps as i128) / 10_000;
         let count: u32 = env.storage().persistent().get(&DataKey::SwapCount).unwrap_or(0);
@@ -133,14 +127,8 @@ impl SwapRouterContract {
         env.storage().persistent().set(&DataKey::SwapCount, &new_count);
         env.storage().persistent().set(&DataKey::TotalVolume, &(vol + amount_in));
 
-        let result = SwapResult {
-            amount_in,
-            amount_out,
-            fee_amount,
-            swap_number: new_count,
-        };
+        let result = SwapResult { amount_in, amount_out, fee_amount, swap_number: new_count };
 
-        // ── Emit SwapCompleted event ──
         env.events().publish(
             (symbol_short!("swap_ok"), user),
             (amount_in, amount_out, fee_amount, new_count),
@@ -149,10 +137,9 @@ impl SwapRouterContract {
         result
     }
 
-    /// Get a quote without executing (read-only inter-contract call).
     pub fn quote(env: Env, amount_in: i128, is_a_to_b: bool) -> i128 {
         let pool_addr: Address = env.storage().persistent().get(&DataKey::PoolContract).unwrap();
-        let pool = LiquidityPoolContractClient::new(&env, &pool_addr);
+        let pool = pool_client::Client::new(&env, &pool_addr);
         let (ra, rb) = pool.get_reserves();
         let (ri, ro) = if is_a_to_b { (ra, rb) } else { (rb, ra) };
         if ri == 0 || ro == 0 { return 0; }
@@ -169,9 +156,12 @@ impl SwapRouterContract {
 
     pub fn get_fee(env: Env) -> u32 {
         let pool_addr: Address = env.storage().persistent().get(&DataKey::PoolContract).unwrap();
-        let pool = LiquidityPoolContractClient::new(&env, &pool_addr);
+        let pool = pool_client::Client::new(&env, &pool_addr);
         pool.get_fee_bps()
     }
 }
 
+// Tests use the crate-level imports (token, liquidity-pool) for test registration
+// while the WASM build uses contractimport! from compiled WASMs above.
+#[cfg(test)]
 mod test;
