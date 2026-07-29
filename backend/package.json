@@ -1,0 +1,13 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "private": true,
+  "main": "event-poller.js",
+  "scripts": {
+    "start": "node event-poller.js"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.3.0",
+    "ws": "^8.18.0"
+  }
+}
