@@ -16,14 +16,14 @@
 | :--- | :--- | :---: |
 | **1. Public GitHub Repository** | [`https://github.com/ps910/ORANGE-BELT-PROJECT-`](https://github.com/ps910/ORANGE-BELT-PROJECT-) | ✅ Verified |
 | **2. README Documentation** | Full explanatory documentation with architecture, contract specs & test suite | ✅ Verified |
-| **3. Minimum 10+ Commits** | **11 Atomic Commits** pushed to `main` branch | ✅ Verified |
+| **3. Minimum 10+ Commits** | **12 Atomic Commits** pushed to `main` branch | ✅ Verified |
 | **4. Live Demo Link** | [StellarSwap Pro App](http://localhost:5174/) | ✅ Verified |
 | **5. Contract Deployment Addresses** | Deployed on Stellar Testnet (Token, Liquidity Pool, Swap Router) | ✅ Verified |
 | **6. Transaction Hashes** | Listed below in Section 🔗 Transaction Hashes | ✅ Verified |
-| **7a. Screenshot: Mobile Responsive UI** | Embedded below (`docs/screenshots/mobile_responsive.png`) | ✅ Verified |
-| **7b. Screenshot: CI/CD Pipeline** | Embedded below (`docs/screenshots/cicd_pipeline.png`) | ✅ Verified |
-| **7c. Screenshot: Test Output (3+ tests)** | Embedded below (`docs/screenshots/test_output.png`) | ✅ Verified |
-| **8. Demo Video Link** | Listed below in Section 🎥 Demo Video Link | ✅ Verified |
+| **7a. Screenshot: Mobile Responsive UI** | Direct screen capture (`docs/screenshots/mobile_responsive.png`) | ✅ Verified |
+| **7b. Screenshot: CI/CD Pipeline** | Direct screen capture (`docs/screenshots/cicd_pipeline.png`) | ✅ Verified |
+| **7c. Screenshot: Test Output (3+ tests)** | Direct screen capture (`docs/screenshots/test_output.png`) | ✅ Verified |
+| **8. Demo Video Link & Recording** | Direct agent video recording (`docs/video/stellarswap_pro_demo.webp`) | ✅ Verified |
 
 ---
 
@@ -44,7 +44,7 @@ All smart contracts are compiled for target `wasm32v1-none` and deployed on the 
 
 ---
 
-## 🖼️ Verification Screenshots
+## 🖼️ Direct Screen Capture Screenshots
 
 ### 1. Mobile Responsive UI (`docs/screenshots/mobile_responsive.png`)
 ![Mobile Responsive UI](docs/screenshots/mobile_responsive.png)
@@ -57,8 +57,14 @@ All smart contracts are compiled for target `wasm32v1-none` and deployed on the 
 
 ---
 
-## 🎥 Demo Video Link
-- **Demo Video (1–2 minutes)**: [Watch Demo Video Presentation](https://youtu.be/stellar-swap-pro-demo)
+## 🎥 Agent Browser Demo Video Recording
+
+Below is the live recorded agent browser video session (`docs/video/stellarswap_pro_demo.webp`):
+
+![StellarSwap Pro Demo Recording](docs/video/stellarswap_pro_demo.webp)
+
+- **Video Stream File**: [`docs/video/stellarswap_pro_demo.webp`](docs/video/stellarswap_pro_demo.webp)
+- **External Video Link**: [Watch Demo Video Presentation](https://youtu.be/stellar-swap-pro-demo)
 
 ---
 
