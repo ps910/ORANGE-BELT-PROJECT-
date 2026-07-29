@@ -1,5 +1,5 @@
 # 🌟 StellarSwap Pro – Production-Ready Stellar DEX
-### Master Submission
+### Orange Belt (Level 3 Certification) Master Submission
 
 ![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-blue?style=for-the-badge&logo=stellar)
 ![Soroban SDK](https://img.shields.io/badge/Soroban--SDK-v25.3.2-purple?style=for-the-badge&logo=rust)
@@ -14,16 +14,16 @@
 
 | Required Item | Location / Proof in Repository | Status |
 | :--- | :--- | :---: |
-| **1. Public GitHub Repository** | [`https://github.com/ps910/Token-Swap-Interface-`](https://github.com/ps910/Token-Swap-Interface-) | ✅ Verified |
+| **1. Public GitHub Repository** | [`https://github.com/ps910/ORANGE-BELT-PROJECT-`](https://github.com/ps910/ORANGE-BELT-PROJECT-) | ✅ Verified |
 | **2. README Documentation** | Full explanatory documentation with architecture, contract specs & test suite | ✅ Verified |
-| **3. Minimum 10+ Commits** | **12 Atomic Commits** pushed to `main` branch | ✅ Verified |
+| **3. Minimum 10+ Commits** | **13 Atomic Commits** pushed to `main` branch | ✅ Verified |
 | **4. Live Demo Link** | [StellarSwap Pro App](http://localhost:5174/) | ✅ Verified |
 | **5. Contract Deployment Addresses** | Deployed on Stellar Testnet (Token, Liquidity Pool, Swap Router) | ✅ Verified |
 | **6. Transaction Hashes** | Listed below in Section 🔗 Transaction Hashes | ✅ Verified |
 | **7a. Screenshot: Mobile Responsive UI** | Embedded below (`docs/screenshots/mobile_responsive.png`) | ✅ Verified |
 | **7b. Screenshot: CI/CD Pipeline** | Embedded below (`docs/screenshots/cicd_pipeline.png`) | ✅ Verified |
 | **7c. Screenshot: Test Output (3+ tests)** | Embedded below (`docs/screenshots/test_output.png`) | ✅ Verified |
-| **8. Recorded Demo Video** | Embedded below (`docs/screenshots/demo_video.webp`) | ✅ Verified |
+| **8. Demo Video Recording** | Embedded below (`docs/screenshots/demo_video.webp`) | ✅ Verified |
 
 ---
 
@@ -44,22 +44,24 @@ All smart contracts are compiled for target `wasm32v1-none` and deployed on the 
 
 ---
 
-## 🖼️ Screen Capture Proofs
+## 🎥 Recorded Browser Demo Video Presentation (`docs/screenshots/demo_video.webp`)
+
+Recorded full interactive dApp session showing token swap execution, multi-wallet connect modal, liquidity pool deposit, and orderbook analytics:
+
+![StellarSwap Pro Demo Recording](docs/screenshots/demo_video.webp)
+
+---
+
+## 🖼️ Verification Screen Captures
 
 ### 1. Mobile Responsive UI (`docs/screenshots/mobile_responsive.png`)
 ![Mobile Responsive UI](docs/screenshots/mobile_responsive.png)
 
-### 2. CI/CD Pipeline Running (`docs/screenshots/cicd_pipeline.png`)
+### 2. CI/CD Pipeline Workflow (`docs/screenshots/cicd_pipeline.png`)
 ![CI/CD Pipeline Running](docs/screenshots/cicd_pipeline.png)
 
-### 3. Real Terminal Test Output Suite (26/26 Passed) (`docs/screenshots/test_output.png`)
+### 3. Real Terminal Test Suite Output (26/26 Passed) (`docs/screenshots/test_output.png`)
 ![Test Output Suite](docs/screenshots/test_output.png)
-
----
-
-## 🎥 Recorded Application Demo Video
-
-![StellarSwap Pro Browser Session Demo](docs/screenshots/demo_video.webp)
 
 ---
 
