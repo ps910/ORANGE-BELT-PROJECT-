@@ -56,6 +56,10 @@ jobs:
         working-directory: ./frontend
         run: npm ci --legacy-peer-deps
 
+      - name: Run Frontend Tests (Vitest)
+        working-directory: ./frontend
+        run: npm run test
+
       - name: Build Frontend
         working-directory: ./frontend
         run: npm run build
