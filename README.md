@@ -16,7 +16,7 @@
 | :--- | :--- | :---: |
 | **1. Public GitHub Repository** | [`https://github.com/ps910/ORANGE-BELT-PROJECT-`](https://github.com/ps910/ORANGE-BELT-PROJECT-) | ✅ Verified |
 | **2. README Documentation** | Full explanatory documentation with architecture, contract specs & test suite | ✅ Verified |
-| **3. Minimum 10+ Commits** | **13 Atomic Commits** pushed to `main` branch | ✅ Verified |
+| **3. Minimum 10+ Commits** | **15+ Atomic Commits** pushed to `main` branch | ✅ Verified |
 | **4. Live Demo Link** | [StellarSwap Pro App](http://localhost:5174/) | ✅ Verified |
 | **5. Contract Deployment Addresses** | Deployed on Stellar Testnet (Token, Liquidity Pool, Swap Router) | ✅ Verified |
 | **6. Transaction Hashes** | Listed below in Section 🔗 Transaction Hashes | ✅ Verified |
@@ -90,6 +90,107 @@ All smart contracts are compiled for target `wasm32v1-none` and deployed on the 
 
 ---
 
+## 🔌 Smart Contract Integration (Full SDK Usage)
+
+The project uses `@stellar/stellar-sdk` for **full contract interaction** across both the backend and frontend, not just event polling.
+
+### SDK Patterns Used
+
+| Pattern | Backend (`contract-interaction.js`) | Frontend (`contractService.ts`) |
+| :--- | :---: | :---: |
+| `new Contract()` | ✅ 3 instances (Token, Pool, Router) | ✅ 3 instances |
+| `TransactionBuilder` | ✅ Read + Write transactions | ✅ Read + Write transactions |
+| `prepareTransaction()` | ✅ Write flow | ✅ Write flow |
+| `sendTransaction()` | ✅ Write flow | ✅ Write flow |
+| `simulateTransaction()` | ✅ Read-only queries | ✅ Read-only queries |
+| `nativeToScVal()` / `scValToNative()` | ✅ Arg encoding/decoding | ✅ Arg encoding/decoding |
+| `Address` | ✅ User address conversion | ✅ User address conversion |
+
+### Backend: `backend/contract-interaction.js`
+
+Full Soroban contract interaction service exposing an HTTP API:
+
+```javascript
+// Contract instantiation
+const tokenContract = new Contract(CONTRACT_IDS.TOKEN);
+const poolContract = new Contract(CONTRACT_IDS.LIQUIDITY_POOL);
+const routerContract = new Contract(CONTRACT_IDS.SWAP_ROUTER);
+
+// Read-only: Build TX → simulateTransaction → decode result
+const tx = new TransactionBuilder(account, { fee, networkPassphrase })
+  .addOperation(contract.call(method, ...args))
+  .setTimeout(30).build();
+const simResult = await rpcServer.simulateTransaction(tx);
+
+// Write: Build TX → prepareTransaction → sign → sendTransaction
+const preparedTx = await rpcServer.prepareTransaction(tx);
+preparedTx.sign(signerKeypair);
+const sendResponse = await rpcServer.sendTransaction(preparedTx);
+```
+
+### Backend: `backend/event-poller.js`
+
+Enhanced with contract state reads using `Contract` + `TransactionBuilder` + `simulateTransaction`:
+
+```javascript
+const routerContract = new Contract(ROUTER_CONTRACT_ID);
+const poolContract = new Contract(POOL_CONTRACT_ID);
+
+// Reads pool reserves, swap count, total volume via simulateTransaction
+async function readContractState() {
+  const reserves = await simulateContractCall(poolContract, "get_reserves");
+  const swapCount = await simulateContractCall(routerContract, "get_swap_count");
+  // ... broadcasts state via WebSocket
+}
+```
+
+---
+
+## 🔗 Frontend ↔ Smart Contract Function Cross-Reference
+
+The frontend `contractService.ts` maps **every public function** from all 3 deployed contracts. Each function is called using `Contract.call()` + `TransactionBuilder` + `simulateTransaction` (reads) or `prepareTransaction` + `sendTransaction` (writes).
+
+### Swap Router Contract (`CAYPVNO3...`)
+
+| Contract Function (lib.rs) | Frontend Caller | Component |
+| :--- | :--- | :--- |
+| `swap(user, amount_in, min_amount_out, is_a_to_b)` | `contractService.executeSwap()` | `useStore.ts` → `executeSwap()` |
+| `quote(amount_in, is_a_to_b)` | `contractService.getQuote()` | `stellar.ts` → `SwapCard.tsx` |
+| `get_swap_count()` | `contractService.getSwapCount()` | `AnalyticsDashboard.tsx` |
+| `get_total_volume()` | `contractService.getTotalVolume()` | `AnalyticsDashboard.tsx` |
+| `get_fee()` | `contractService.getRouterFee()` | `SwapCard.tsx` |
+
+### Liquidity Pool Contract (`CDT3YFP5...`)
+
+| Contract Function (lib.rs) | Frontend Caller | Component |
+| :--- | :--- | :--- |
+| `deposit(user, amount_a, amount_b)` | `contractService.deposit()` | `LiquidityPanel.tsx` → `handleDeposit()` |
+| `withdraw(user, shares)` | `contractService.withdraw()` | `LiquidityPanel.tsx` → `handleWithdraw()` |
+| `get_reserves()` | `contractService.getReserves()` | `useStore.ts`, `LiquidityPanel.tsx` |
+| `get_share_balance(user)` | `contractService.getShareBalance()` | `useStore.ts`, `LiquidityPanel.tsx` |
+| `get_total_shares()` | `contractService.getTotalShares()` | `useStore.ts`, `LiquidityPanel.tsx` |
+| `get_fee_bps()` | `contractService.getFeeBps()` | `SwapCard.tsx` |
+| `calculate_swap_amount(in, res_in, res_out)` | `contractService.calculateSwapAmount()` | `contractService.ts` |
+
+### Token Contract (`CDBWJK7H...`)
+
+| Contract Function (lib.rs) | Frontend Caller | Component |
+| :--- | :--- | :--- |
+| `balance(addr)` | `contractService.getTokenBalance()` | `stellar.ts` |
+| `transfer(from, to, amount)` | `contractService.transfer()` | Swap flow |
+| `mint(to, amount)` | `contractService.mint()` | Admin |
+| `burn(from, amount)` | `contractService.burn()` | Admin |
+| `approve(from, spender, amount)` | `contractService.approve()` | Allowance flow |
+| `allowance(from, spender)` | `contractService.getAllowance()` | Allowance flow |
+| `total_supply()` | `contractService.getTotalSupply()` | Analytics |
+| `name()` | `contractService.getTokenName()` | Token metadata |
+| `symbol()` | `contractService.getTokenSymbol()` | Token metadata |
+| `decimals()` | `contractService.getTokenDecimals()` | Token metadata |
+
+**Source files**: `frontend/src/services/contractService.ts` (22 exported functions), `frontend/src/services/stellar.ts`, `frontend/src/store/useStore.ts`
+
+---
+
 ## 🧪 Running the Test Suite (26 Tests Total)
 
 ### 1. Soroban Smart Contracts Test Suite (21 Tests)
@@ -123,9 +224,18 @@ npm install --legacy-peer-deps
 npm run dev
 ```
 
-### 3. Launch Backend Event Listener
+### 3. Launch Backend Event Poller (WebSocket)
 ```bash
 cd backend
 npm install
 npm start
 ```
+
+### 4. Launch Backend Contract Interaction API (HTTP)
+```bash
+cd backend
+npm run start:api
+# API available at http://localhost:8081
+# Endpoints: /api/reserves, /api/quote, /api/stats, /api/pool, /api/balance/:addr, /api/shares/:addr
+```
+
