@@ -1,13 +1,17 @@
 {
-  "name": "backend",
+  "name": "stellar-dex-backend",
   "version": "1.0.0",
   "private": true,
   "main": "event-poller.js",
   "scripts": {
-    "start": "node event-poller.js"
+    "start": "node event-poller.js",
+    "start:api": "node contract-interaction.js",
+    "start:all": "node event-poller.js & node contract-interaction.js"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "^13.3.0",
+    "@stellar/stellar-sdk": "^16.1.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
     "ws": "^8.18.0"
   }
 }

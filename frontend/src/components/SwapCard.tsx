@@ -2,6 +2,9 @@ import React, { useState, useEffect } from "react";
 import { useStore } from "../store/useStore";
 import { TOKENS } from "../config/contracts";
 import { getQuote } from "../services/stellar";
+// contractService.getQuote() is called indirectly via stellar.ts → contractService
+// Matches: SwapRouterContract::quote(amount_in, is_a_to_b) in swap-router/src/lib.rs:140
+import { getRouterFee } from "../services/contractService";
 
 export const SwapCard: React.FC = () => {
   const {

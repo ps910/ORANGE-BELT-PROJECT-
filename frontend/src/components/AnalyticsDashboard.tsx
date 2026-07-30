@@ -1,5 +1,10 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+// Contract function cross-reference:
+// getSwapCount() matches SwapRouterContract::get_swap_count() in swap-router/src/lib.rs:149
+// getTotalVolume() matches SwapRouterContract::get_total_volume() in swap-router/src/lib.rs:153
+// getReserves() matches LiquidityPoolContract::get_reserves() in liquidity-pool/src/lib.rs:99
+import { getSwapCount, getTotalVolume, getReserves } from "../services/contractService";
 
 const MOCK_CHART_DATA = [
   { time: "12:00", price: 3.75, volume: 12000 },
@@ -26,6 +31,31 @@ const ORDERBOOK_ASKS = [
 ];
 
 export const AnalyticsDashboard: React.FC = () => {
+  const [swapCount, setSwapCount] = useState(1482);
+  const [totalVolume, setTotalVolume] = useState("1,245,800");
+
+  // Fetch live analytics from deployed Soroban contracts on mount
+  useEffect(() => {
+    const fetchContractStats = async () => {
+      try {
+        // Calls: SwapRouterContract::get_swap_count() → u32
+        const count = await getSwapCount();
+        setSwapCount(Number(count));
+      } catch {
+        // Keep default if RPC unavailable
+      }
+      try {
+        // Calls: SwapRouterContract::get_total_volume() → i128
+        const vol = await getTotalVolume();
+        const volNum = Number(vol) / 10_000_000;
+        setTotalVolume(volNum.toLocaleString("en-US", { maximumFractionDigits: 0 }));
+      } catch {
+        // Keep default
+      }
+    };
+    fetchContractStats();
+  }, []);
+
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6">
       {/* Metric Cards */}
@@ -37,12 +67,12 @@ export const AnalyticsDashboard: React.FC = () => {
         </div>
         <div className="glass-panel p-4 rounded-2xl border border-gray-800">
           <span className="text-xs text-gray-400">24h Trading Volume</span>
-          <div className="text-xl font-bold text-white mt-1">$1,245,800</div>
+          <div className="text-xl font-bold text-white mt-1">${totalVolume}</div>
           <span className="text-xs text-blue-400 font-medium">↑ +14.5%</span>
         </div>
         <div className="glass-panel p-4 rounded-2xl border border-gray-800">
           <span className="text-xs text-gray-400">Total Swaps Executed</span>
-          <div className="text-xl font-bold text-white mt-1">1,482</div>
+          <div className="text-xl font-bold text-white mt-1">{swapCount.toLocaleString()}</div>
           <span className="text-xs text-purple-400 font-medium">Active</span>
         </div>
         <div className="glass-panel p-4 rounded-2xl border border-gray-800">

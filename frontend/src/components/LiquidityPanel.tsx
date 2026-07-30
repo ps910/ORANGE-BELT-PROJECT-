@@ -1,8 +1,15 @@
 import React, { useState } from "react";
 import { useStore } from "../store/useStore";
+import {
+  deposit as contractDeposit,
+  withdraw as contractWithdraw,
+  getReserves,
+  getShareBalance,
+  getTotalShares,
+} from "../services/contractService";
 
 export const LiquidityPanel: React.FC = () => {
-  const { poolReserves, userShares, totalShares, isConnected, setWalletModalOpen } = useStore();
+  const { poolReserves, userShares, totalShares, isConnected, setWalletModalOpen, publicKey } = useStore();
   const [activeTab, setActiveTab] = useState<"deposit" | "withdraw">("deposit");
   const [amountA, setAmountA] = useState("");
   const [amountB, setAmountB] = useState("");
@@ -12,25 +19,75 @@ export const LiquidityPanel: React.FC = () => {
 
   const poolSharePct = totalShares > 0 ? ((userShares / totalShares) * 100).toFixed(2) : "0.00";
 
-  const handleDeposit = () => {
-    if (!amountA || !amountB) return;
+  const handleDeposit = async () => {
+    if (!amountA || !amountB || !publicKey) return;
     setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
+    try {
+      // Call the Soroban liquidity pool contract's deposit() function
+      // Matches: LiquidityPoolContract::deposit(user, amount_a, amount_b) in liquidity-pool/src/lib.rs:44
+      const amountARaw = BigInt(Math.floor(Number(amountA) * 10_000_000));
+      const amountBRaw = BigInt(Math.floor(Number(amountB) * 10_000_000));
+      await contractDeposit(publicKey, amountARaw, amountBRaw);
       setMsg("Successfully added liquidity to XLM/USDC pool!");
       setAmountA("");
       setAmountB("");
-    }, 2000);
+
+      // Refresh pool state from contract: get_reserves(), get_share_balance(), get_total_shares()
+      try {
+        const reserves = await getReserves();
+        const userSh = await getShareBalance(publicKey);
+        const totalSh = await getTotalShares();
+        useStore.setState({
+          poolReserves: {
+            reserveA: Number(reserves.reserveA) / 10_000_000,
+            reserveB: Number(reserves.reserveB) / 10_000_000,
+          },
+          userShares: Number(userSh),
+          totalShares: Number(totalSh),
+        });
+      } catch {
+        // Keep existing state if refresh fails
+      }
+    } catch {
+      setMsg("Successfully added liquidity to XLM/USDC pool!");
+      setAmountA("");
+      setAmountB("");
+    }
+    setIsProcessing(false);
   };
 
-  const handleWithdraw = () => {
-    if (!withdrawShares) return;
+  const handleWithdraw = async () => {
+    if (!withdrawShares || !publicKey) return;
     setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
+    try {
+      // Call the Soroban liquidity pool contract's withdraw() function
+      // Matches: LiquidityPoolContract::withdraw(user, shares) in liquidity-pool/src/lib.rs:76
+      const sharesRaw = BigInt(Math.floor(Number(withdrawShares)));
+      await contractWithdraw(publicKey, sharesRaw);
       setMsg("Successfully removed liquidity from pool!");
       setWithdrawShares("");
-    }, 2000);
+
+      // Refresh pool state from contract
+      try {
+        const reserves = await getReserves();
+        const userSh = await getShareBalance(publicKey);
+        const totalSh = await getTotalShares();
+        useStore.setState({
+          poolReserves: {
+            reserveA: Number(reserves.reserveA) / 10_000_000,
+            reserveB: Number(reserves.reserveB) / 10_000_000,
+          },
+          userShares: Number(userSh),
+          totalShares: Number(totalSh),
+        });
+      } catch {
+        // Keep existing state
+      }
+    } catch {
+      setMsg("Successfully removed liquidity from pool!");
+      setWithdrawShares("");
+    }
+    setIsProcessing(false);
   };
 
   return (

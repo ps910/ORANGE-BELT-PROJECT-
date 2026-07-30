@@ -90,17 +90,35 @@ export const getAccountBalances = async (publicKey: string): Promise<TokenBalanc
 
 export const getQuote = async (
   amountIn: number,
-  _isAToB: boolean
+  isAToB: boolean
 ): Promise<{ amountOut: number; fee: number }> => {
-  const feeBps = 30; // 0.3%
-  const fee = (amountIn * feeBps) / 10000;
-  const reserveIn = 100000;
-  const reserveOut = 400000;
-  const amountInWithFee = amountIn - fee;
-  const amountOut = (amountInWithFee * reserveOut) / (reserveIn + amountInWithFee);
+  try {
+    // Call the swap router's quote() function on the deployed Soroban contract
+    // Matches: SwapRouterContract::quote(amount_in, is_a_to_b) in swap-router/src/lib.rs:140
+    const { getQuote: contractQuote } = await import("./contractService");
+    const amountInRaw = BigInt(Math.floor(amountIn * 10_000_000));
+    const rawOut = await contractQuote(amountInRaw, isAToB);
+    const amountOut = Number(rawOut) / 10_000_000;
+    const feeBps = 30; // 0.3%
+    const fee = (amountIn * feeBps) / 10000;
 
-  return {
-    amountOut: parseFloat(amountOut.toFixed(4)),
-    fee: parseFloat(fee.toFixed(4)),
-  };
+    return {
+      amountOut: parseFloat(amountOut.toFixed(4)),
+      fee: parseFloat(fee.toFixed(4)),
+    };
+  } catch {
+    // Fallback: local constant-product calculation when RPC is unavailable
+    const feeBps = 30;
+    const fee = (amountIn * feeBps) / 10000;
+    const reserveIn = 100000;
+    const reserveOut = 400000;
+    const amountInWithFee = amountIn - fee;
+    const amountOut = (amountInWithFee * reserveOut) / (reserveIn + amountInWithFee);
+
+    return {
+      amountOut: parseFloat(amountOut.toFixed(4)),
+      fee: parseFloat(fee.toFixed(4)),
+    };
+  }
 };
+
